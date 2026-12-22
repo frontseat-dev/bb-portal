@@ -63,9 +63,9 @@ var (
 				Columns: []*schema.Column{ActionsColumns[1]},
 			},
 			{
-				Name:    "action_bazel_invocation_id",
+				Name:    "action_bazel_invocation_id_start_time",
 				Unique:  false,
-				Columns: []*schema.Column{ActionsColumns[13]},
+				Columns: []*schema.Column{ActionsColumns[13], ActionsColumns[6]},
 			},
 			{
 				Name:    "action_configuration_id",

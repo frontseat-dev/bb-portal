@@ -10,8 +10,16 @@ const GET_BAZEL_INVOCATION_ACTIONS = gql(/* GraphQL */ `
   query GetBazelInvocationActions($invocationID: UUID!) {
     getBazelInvocation(invocationID: $invocationID) {
       id
-      actions {
-        ...BazelInvocationActions
+      actions(
+        where: { success: false }
+        orderBy: { field: START_TIME, direction: ASC }
+        first: 500
+      ) {
+        edges {
+          node {
+            ...BazelInvocationActions
+          }
+        }
       }
     }
   }
@@ -62,13 +70,13 @@ export const Route = createFileRoute(
       throw new NotFoundError("invocation", error?.message);
     }
 
-    if (!data.getBazelInvocation.actions) {
-      return { actions: undefined };
-    }
-
-    const actions = getFragmentData(
-      BAZEL_INVOCATION_ACTIONS_FRAGMENT,
-      data.getBazelInvocation?.actions,
+    // This tab shows the actions that failed. An invocation saved with
+    // every action keeps the successful ones as well.
+    const actions = (data.getBazelInvocation.actions.edges ?? []).flatMap(
+      (edge) =>
+        edge?.node
+          ? [getFragmentData(BAZEL_INVOCATION_ACTIONS_FRAGMENT, edge.node)]
+          : [],
     );
 
     return { actions };
@@ -89,7 +97,7 @@ export const Route = createFileRoute(
 function RouteComponent() {
   const { actions } = Route.useLoaderData();
 
-  if (actions === undefined || actions.length === 0) {
+  if (actions.length === 0) {
     return <InvocationDataNotFoundAlert type="actions" />;
   }
 

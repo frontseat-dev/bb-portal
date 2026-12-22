@@ -151,6 +151,12 @@ message BuildEventStreamService {
       google.protobuf.Empty basic = 1;
       // Save basic data, as well as data about targets and tests.
       google.protobuf.Empty basic_and_target = 2;
+      // Save basic data and data about targets and tests, as well as
+      // every action the client publishes an ActionExecuted event for,
+      // whether it succeeded or not. The other levels only save actions
+      // that failed. Bazel only publishes events for successful actions
+      // when run with --build_event_publish_all_actions.
+      google.protobuf.Empty basic_target_and_action = 3;
     }
   }
 

@@ -350,6 +350,53 @@ func (_m *ActionQuery) Paginate(
 	return conn, nil
 }
 
+var (
+	// ActionOrderFieldStartTime orders Action by start_time.
+	ActionOrderFieldStartTime = &ActionOrderField{
+		Value: func(_m *Action) (ent.Value, error) {
+			return _m.StartTime, nil
+		},
+		column: action.FieldStartTime,
+		toTerm: action.ByStartTime,
+		toCursor: func(_m *Action) Cursor {
+			return Cursor{
+				ID:    _m.ID,
+				Value: _m.StartTime,
+			}
+		},
+	}
+)
+
+// String implement fmt.Stringer interface.
+func (f ActionOrderField) String() string {
+	var str string
+	switch f.column {
+	case ActionOrderFieldStartTime.column:
+		str = "START_TIME"
+	}
+	return str
+}
+
+// MarshalGQL implements graphql.Marshaler interface.
+func (f ActionOrderField) MarshalGQL(w io.Writer) {
+	io.WriteString(w, strconv.Quote(f.String()))
+}
+
+// UnmarshalGQL implements graphql.Unmarshaler interface.
+func (f *ActionOrderField) UnmarshalGQL(v interface{}) error {
+	str, ok := v.(string)
+	if !ok {
+		return fmt.Errorf("ActionOrderField %T must be a string", v)
+	}
+	switch str {
+	case "START_TIME":
+		*f = *ActionOrderFieldStartTime
+	default:
+		return fmt.Errorf("%s is not a valid ActionOrderField", str)
+	}
+	return nil
+}
+
 // ActionOrderField defines the ordering field of Action.
 type ActionOrderField struct {
 	// Value extracts the ordering value from the given Action.

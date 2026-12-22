@@ -9,6 +9,8 @@ import (
 	"time"
 
 	bes "github.com/bazelbuild/bazel/src/main/java/com/google/devtools/build/lib/buildeventstream/proto"
+	"github.com/buildbarn/bb-portal/ent/gen/ent"
+	entaction "github.com/buildbarn/bb-portal/ent/gen/ent/action"
 	"github.com/buildbarn/bb-portal/internal/database"
 	"github.com/buildbarn/bb-portal/internal/database/buildeventrecorder"
 	"github.com/buildbarn/bb-portal/internal/database/dbauthservice"
@@ -215,4 +217,86 @@ func TestSaveActionExecuted(t *testing.T) {
 	require.True(t, action.StartTime.Equal(startTime), "start time = %v, want %v", action.StartTime, startTime)
 	require.True(t, action.EndTime.Equal(endTime), "end time = %v, want %v", action.EndTime, endTime)
 	require.NotZero(t, action.ConfigurationID)
+}
+
+func TestSaveActionExecutedAtEachSaveDataLevel(t *testing.T) {
+	ctx := dbauthservice.NewContextWithDbAuthServiceBypass(context.Background())
+
+	configuration := &bes.BuildEventId_ConfigurationId{Id: "cfg"}
+	startTime := time.Date(2026, 1, 2, 3, 4, 5, 0, time.UTC)
+	action := func(label, mnemonic string, success bool, offset time.Duration) *bes.BuildEvent {
+		return &bes.BuildEvent{
+			Id: &bes.BuildEventId{Id: &bes.BuildEventId_ActionCompleted{
+				ActionCompleted: &bes.BuildEventId_ActionCompletedId{Label: label, Configuration: configuration},
+			}},
+			Payload: &bes.BuildEvent_Action{Action: &bes.ActionExecuted{
+				Success:   success,
+				Type:      mnemonic,
+				StartTime: timestamppb.New(startTime.Add(offset)),
+				EndTime:   timestamppb.New(startTime.Add(offset + time.Second)),
+			}},
+		}
+	}
+
+	for name, tc := range map[string]struct {
+		level *bb_portal.BuildEventStreamService_SaveDataLevel
+		want  []string
+	}{
+		"basic keeps the failed action": {
+			level: &bb_portal.BuildEventStreamService_SaveDataLevel{
+				Level: &bb_portal.BuildEventStreamService_SaveDataLevel_Basic{Basic: &emptypb.Empty{}},
+			},
+			want: []string{"//pkg:broken"},
+		},
+		"basic and target keeps the failed action": {
+			level: &bb_portal.BuildEventStreamService_SaveDataLevel{
+				Level: &bb_portal.BuildEventStreamService_SaveDataLevel_BasicAndTarget{BasicAndTarget: &emptypb.Empty{}},
+			},
+			want: []string{"//pkg:broken"},
+		},
+		"basic, target and action keeps every action": {
+			level: &bb_portal.BuildEventStreamService_SaveDataLevel{
+				Level: &bb_portal.BuildEventStreamService_SaveDataLevel_BasicTargetAndAction{BasicTargetAndAction: &emptypb.Empty{}},
+			},
+			want: []string{"//pkg:lib", "//pkg:broken", "//pkg:bin"},
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			db := testutils.SetupTestDB(t, dbProvider)
+			recorder, err := buildeventrecorder.NewBuildEventRecorder(
+				ctx, db, auth.NewStaticAuthorizer(func(digest.InstanceName) bool { return true }),
+				tc.level,
+				noop.NewTracerProvider(), "", uuid.NewString(),
+				&buildeventrecorder.DataExtractors{}, "", 10*time.Second,
+			)
+			require.NoError(t, err)
+
+			var seq uint32
+			event := func(be *bes.BuildEvent) buildeventrecorder.BuildEventWithInfo {
+				seq++
+				return buildeventrecorder.BuildEventWithInfo{Event: be, SequenceNumber: seq}
+			}
+			require.NoError(t, recorder.SaveBatch(ctx, []buildeventrecorder.BuildEventWithInfo{
+				event(&bes.BuildEvent{
+					Id:      &bes.BuildEventId{Id: &bes.BuildEventId_Configuration{Configuration: configuration}},
+					Payload: &bes.BuildEvent_Configuration{Configuration: &bes.Configuration{Mnemonic: "k8-fastbuild"}},
+				}),
+				event(action("//pkg:lib", "Javac", true, 0)),
+				event(action("//pkg:broken", "CppCompile", false, time.Second)),
+				// An action without a label is not saved at any level.
+				event(action("", "BazelWorkspaceStatusAction", true, 2*time.Second)),
+				event(action("//pkg:bin", "GoLink", true, 3*time.Second)),
+			}))
+
+			actions, err := db.Ent().Action.Query().Order(ent.Asc(entaction.FieldStartTime)).All(ctx)
+			require.NoError(t, err)
+			var got []string
+			for _, a := range actions {
+				got = append(got, a.Label)
+				require.NotZero(t, a.ConfigurationID)
+				require.Equal(t, a.Label != "//pkg:broken", a.Success)
+			}
+			require.Equal(t, tc.want, got)
+		})
+	}
 }

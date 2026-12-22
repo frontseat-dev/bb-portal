@@ -1,5 +1,5 @@
 import * as z from 'zod'
-import { ActionCacheStatisticsWhereInput, ActionDataWhereInput, ActionSummaryWhereInput, ActionWhereInput, ArtifactMetricsWhereInput, AuthenticatedUserWhereInput, BazelInvocationOrder, BazelInvocationOrderField, BazelInvocationWhereInput, BuildGraphAspectCountWhereInput, BuildGraphEvaluationStatWhereInput, BuildGraphMetricsWhereInput, BuildGraphRuleClassCountWhereInput, BuildOrder, BuildOrderField, BuildTagOrder, BuildTagOrderField, BuildTagWhereInput, BuildWhereInput, ConfigurationWhereInput, ConnectionMetadataWhereInput, CumulativeMetricsWhereInput, DigestWhereInput, DynamicExecutionMetricsWhereInput, DynamicExecutionRaceStatisticWhereInput, FilePathWhereInput, FileWhereInput, GarbageMetricsWhereInput, InstanceNameWhereInput, InvocationTagOrder, InvocationTagOrderField, InvocationTagWhereInput, InvocationTargetAbortReason, InvocationTargetWhereInput, MemoryMetricsWhereInput, MetricsWhereInput, MissDetailWhereInput, NetworkMetricsWhereInput, OrderDirection, PackageLoadMetricsWhereInput, PackageMetricsWhereInput, RunnerCountWhereInput, SourceControlWhereInput, SystemNetworkStatsWhereInput, TargetMetricsWhereInput, TargetWhereInput, TestResultWhereInput, TestSummaryOrder, TestSummaryOrderField, TestSummaryWhereInput, TestTargetWhereInput, TimingMetricsWhereInput, WorkerIdWhereInput, WorkerMetricsWhereInput, WorkerPoolMetricsWhereInput, WorkerPoolStatsWhereInput, WorkerStatsWhereInput } from './graphql'
+import { ActionCacheStatisticsWhereInput, ActionDataWhereInput, ActionOrder, ActionOrderField, ActionSummaryWhereInput, ActionWhereInput, ArtifactMetricsWhereInput, AuthenticatedUserWhereInput, BazelInvocationOrder, BazelInvocationOrderField, BazelInvocationWhereInput, BuildGraphAspectCountWhereInput, BuildGraphEvaluationStatWhereInput, BuildGraphMetricsWhereInput, BuildGraphRuleClassCountWhereInput, BuildOrder, BuildOrderField, BuildTagOrder, BuildTagOrderField, BuildTagWhereInput, BuildWhereInput, ConfigurationWhereInput, ConnectionMetadataWhereInput, CumulativeMetricsWhereInput, DigestWhereInput, DynamicExecutionMetricsWhereInput, DynamicExecutionRaceStatisticWhereInput, FilePathWhereInput, FileWhereInput, GarbageMetricsWhereInput, InstanceNameWhereInput, InvocationTagOrder, InvocationTagOrderField, InvocationTagWhereInput, InvocationTargetAbortReason, InvocationTargetWhereInput, MemoryMetricsWhereInput, MetricsWhereInput, MissDetailWhereInput, NetworkMetricsWhereInput, OrderDirection, PackageLoadMetricsWhereInput, PackageMetricsWhereInput, RunnerCountWhereInput, SourceControlWhereInput, SystemNetworkStatsWhereInput, TargetMetricsWhereInput, TargetWhereInput, TestResultWhereInput, TestSummaryOrder, TestSummaryOrderField, TestSummaryWhereInput, TestTargetWhereInput, TimingMetricsWhereInput, WorkerIdWhereInput, WorkerMetricsWhereInput, WorkerPoolMetricsWhereInput, WorkerPoolStatsWhereInput, WorkerStatsWhereInput } from './graphql'
 
 type Properties<T> = Required<{
   [K in keyof T]: z.ZodType<T[K]>;
@@ -10,6 +10,8 @@ type definedNonNullAny = {};
 export const isDefinedNonNullAny = (v: any): v is definedNonNullAny => v !== undefined && v !== null;
 
 export const definedNonNullAnySchema = z.any().refine((v) => isDefinedNonNullAny(v));
+
+export const ActionOrderFieldSchema = z.enum(ActionOrderField);
 
 export const BazelInvocationOrderFieldSchema = z.enum(BazelInvocationOrderField);
 
@@ -195,6 +197,13 @@ export function ActionDataWhereInputSchema(): z.ZodObject<Properties<ActionDataW
     userTimeNEQ: z.number().nullish(),
     userTimeNotIn: z.array(z.number()).nullish(),
     userTimeNotNil: z.boolean().nullish()
+  })
+}
+
+export function ActionOrderSchema(): z.ZodObject<Properties<ActionOrder>> {
+  return z.object({
+    direction: OrderDirectionSchema.default(OrderDirection.Asc),
+    field: ActionOrderFieldSchema
   })
 }
 

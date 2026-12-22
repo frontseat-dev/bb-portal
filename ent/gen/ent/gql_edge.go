@@ -202,16 +202,25 @@ func (_m *BazelInvocation) Configurations(ctx context.Context) (result []*Config
 	return result, err
 }
 
-func (_m *BazelInvocation) Actions(ctx context.Context) (result []*Action, err error) {
-	if fc := graphql.GetFieldContext(ctx); fc != nil && fc.Field.Alias != "" {
-		result, err = _m.NamedActions(graphql.GetFieldContext(ctx).Field.Alias)
-	} else {
-		result, err = _m.Edges.ActionsOrErr()
+func (_m *BazelInvocation) Actions(
+	ctx context.Context, after *Cursor, first *int, before *Cursor, last *int, orderBy *ActionOrder, where *ActionWhereInput,
+) (*ActionConnection, error) {
+	opts := []ActionPaginateOption{
+		WithActionOrder(orderBy),
+		WithActionFilter(where.Filter),
 	}
-	if IsNotLoaded(err) {
-		result, err = _m.QueryActions().All(ctx)
+	alias := graphql.GetFieldContext(ctx).Field.Alias
+	totalCount, hasTotalCount := _m.Edges.totalCount[6][alias]
+	if nodes, err := _m.NamedActions(alias); err == nil || hasTotalCount {
+		pager, err := newActionPager(opts, last != nil)
+		if err != nil {
+			return nil, err
+		}
+		conn := &ActionConnection{Edges: []*ActionEdge{}, TotalCount: totalCount}
+		conn.build(nodes, pager, after, first, before, last)
+		return conn, nil
 	}
-	return result, err
+	return _m.QueryActions().Paginate(ctx, after, first, before, last, opts...)
 }
 
 func (_m *BazelInvocation) Metrics(ctx context.Context) (*Metrics, error) {

@@ -3,6 +3,7 @@ package schema
 import (
 	"entgo.io/contrib/entgql"
 	"entgo.io/ent"
+	"entgo.io/ent/schema"
 	"entgo.io/ent/schema/edge"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -40,7 +41,7 @@ func (Action) Fields() []ent.Field {
 
 		field.Strings("command_line").Optional(),
 
-		field.Time("start_time").Optional(),
+		field.Time("start_time").Optional().Annotations(entgql.OrderField("START_TIME")),
 		field.Time("end_time").Optional(),
 
 		field.String("failure_code").Optional(),
@@ -88,11 +89,20 @@ func (Action) Edges() []ent.Edge {
 	}
 }
 
+// Annotations of the Action.
+func (Action) Annotations() []schema.Annotation {
+	return []schema.Annotation{
+		entgql.RelayConnection(),
+	}
+}
+
 // Indexes for Action.
 func (Action) Indexes() []ent.Index {
 	return []ent.Index{
 		index.Fields("label"),
-		index.Edges("bazel_invocation"),
+		// Listing the actions of an invocation in the order they started.
+		// It also serves lookups by invocation alone.
+		index.Fields("bazel_invocation_id", "start_time"),
 		index.Edges("configuration"),
 		index.Edges("stdout"),
 		index.Edges("stderr"),

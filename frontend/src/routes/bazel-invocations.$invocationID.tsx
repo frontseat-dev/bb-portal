@@ -35,8 +35,8 @@ const BAZEL_INVOCATION_COMMON_FRAGMENT = gql(/* GraphQL */ `
     metrics {
       id
     }
-    actions {
-      id
+    actions(where: { success: false }, first: 1) {
+      totalCount
     }
     profile {
       ...FileDetails

@@ -53,6 +53,11 @@ func (r *buildEventRecorder) saveBatch(ctx context.Context, batch []BuildEventWi
 		return util.StatusWrap(err, "Failed to save batch test summary events")
 	}
 
+	batch, rest = filterActionBatch(rest)
+	if err = r.saveActionBatch(ctx, batch); err != nil {
+		return util.StatusWrap(err, "Failed to save batch action events")
+	}
+
 	if err = r.saveRemainingBatch(ctx, rest); err != nil {
 		return util.StatusWrap(err, "Failed to save individual events")
 	}

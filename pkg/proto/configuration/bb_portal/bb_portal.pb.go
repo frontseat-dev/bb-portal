@@ -945,6 +945,7 @@ type BuildEventStreamService_SaveDataLevel struct {
 	//
 	//	*BuildEventStreamService_SaveDataLevel_Basic
 	//	*BuildEventStreamService_SaveDataLevel_BasicAndTarget
+	//	*BuildEventStreamService_SaveDataLevel_BasicTargetAndAction
 	Level         isBuildEventStreamService_SaveDataLevel_Level `protobuf_oneof:"level"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1005,6 +1006,15 @@ func (x *BuildEventStreamService_SaveDataLevel) GetBasicAndTarget() *emptypb.Emp
 	return nil
 }
 
+func (x *BuildEventStreamService_SaveDataLevel) GetBasicTargetAndAction() *emptypb.Empty {
+	if x != nil {
+		if x, ok := x.Level.(*BuildEventStreamService_SaveDataLevel_BasicTargetAndAction); ok {
+			return x.BasicTargetAndAction
+		}
+	}
+	return nil
+}
+
 type isBuildEventStreamService_SaveDataLevel_Level interface {
 	isBuildEventStreamService_SaveDataLevel_Level()
 }
@@ -1017,9 +1027,16 @@ type BuildEventStreamService_SaveDataLevel_BasicAndTarget struct {
 	BasicAndTarget *emptypb.Empty `protobuf:"bytes,2,opt,name=basic_and_target,json=basicAndTarget,proto3,oneof"`
 }
 
+type BuildEventStreamService_SaveDataLevel_BasicTargetAndAction struct {
+	BasicTargetAndAction *emptypb.Empty `protobuf:"bytes,3,opt,name=basic_target_and_action,json=basicTargetAndAction,proto3,oneof"`
+}
+
 func (*BuildEventStreamService_SaveDataLevel_Basic) isBuildEventStreamService_SaveDataLevel_Level() {}
 
 func (*BuildEventStreamService_SaveDataLevel_BasicAndTarget) isBuildEventStreamService_SaveDataLevel_Level() {
+}
+
+func (*BuildEventStreamService_SaveDataLevel_BasicTargetAndAction) isBuildEventStreamService_SaveDataLevel_Level() {
 }
 
 type BuildEventStreamService_AuthMetadataExtractorConfiguration struct {
@@ -1193,8 +1210,7 @@ const file_github_com_buildbarn_bb_portal_pkg_proto_configuration_bb_portal_bb_p
 	"\x04skip\x18\x03 \x01(\v2\x16.google.protobuf.EmptyH\x00R\x04skip\x12>\n" +
 	"\x0eapply_and_exit\x18\x04 \x01(\v2\x16.google.protobuf.EmptyH\x00R\fapplyAndExitB\x06\n" +
 	"\x04modeB\b\n" +
-	"\x06sourceJ\x04\b\x01\x10\x02\"\xf9\n" +
-	"\n" +
+	"\x06sourceJ\x04\b\x01\x10\x02\"\xca\v\n" +
 	"\x17BuildEventStreamService\x12T\n" +
 	"\fgrpc_servers\x18\x01 \x03(\v21.buildbarn.configuration.grpc.ServerConfigurationR\vgrpcServers\x123\n" +
 	"\x16enable_bep_file_upload\x18\x04 \x01(\bR\x13enableBepFileUpload\x12p\n" +
@@ -1204,10 +1220,11 @@ const file_github_com_buildbarn_bb_portal_pkg_proto_configuration_bb_portal_bb_p
 	" \x01(\v2\x19.google.protobuf.DurationR\x15minEventBatchDuration\x12p\n" +
 	"\x1dinvocation_metadata_extractor\x18\v \x01(\v2,.buildbarn.configuration.jmespath.ExpressionR\x1binvocationMetadataExtractor\x12\x1b\n" +
 	"\tbuild_key\x18\f \x01(\tR\bbuildKey\x12d\n" +
-	"\x12publish_authorizer\x18\r \x01(\v25.buildbarn.configuration.auth.AuthorizerConfigurationR\x11publishAuthorizer\x1a\x8c\x01\n" +
+	"\x12publish_authorizer\x18\r \x01(\v25.buildbarn.configuration.auth.AuthorizerConfigurationR\x11publishAuthorizer\x1a\xdd\x01\n" +
 	"\rSaveDataLevel\x12.\n" +
 	"\x05basic\x18\x01 \x01(\v2\x16.google.protobuf.EmptyH\x00R\x05basic\x12B\n" +
-	"\x10basic_and_target\x18\x02 \x01(\v2\x16.google.protobuf.EmptyH\x00R\x0ebasicAndTargetB\a\n" +
+	"\x10basic_and_target\x18\x02 \x01(\v2\x16.google.protobuf.EmptyH\x00R\x0ebasicAndTarget\x12O\n" +
+	"\x17basic_target_and_action\x18\x03 \x01(\v2\x16.google.protobuf.EmptyH\x00R\x14basicTargetAndActionB\a\n" +
 	"\x05level\x1a\xc3\x03\n" +
 	"\"AuthMetadataExtractorConfiguration\x12\x88\x01\n" +
 	"*external_id_extraction_jmespath_expression\x18\x01 \x01(\v2,.buildbarn.configuration.jmespath.ExpressionR&externalIdExtractionJmespathExpression\x12\x8a\x01\n" +
@@ -1340,15 +1357,16 @@ var file_github_com_buildbarn_bb_portal_pkg_proto_configuration_bb_portal_bb_por
 	25, // 43: buildbarn.configuration.bb_portal.Database.SchemaManagement.apply_and_exit:type_name -> google.protobuf.Empty
 	25, // 44: buildbarn.configuration.bb_portal.BuildEventStreamService.SaveDataLevel.basic:type_name -> google.protobuf.Empty
 	25, // 45: buildbarn.configuration.bb_portal.BuildEventStreamService.SaveDataLevel.basic_and_target:type_name -> google.protobuf.Empty
-	17, // 46: buildbarn.configuration.bb_portal.BuildEventStreamService.AuthMetadataExtractorConfiguration.external_id_extraction_jmespath_expression:type_name -> buildbarn.configuration.jmespath.Expression
-	17, // 47: buildbarn.configuration.bb_portal.BuildEventStreamService.AuthMetadataExtractorConfiguration.display_name_extraction_jmespath_expression:type_name -> buildbarn.configuration.jmespath.Expression
-	17, // 48: buildbarn.configuration.bb_portal.BuildEventStreamService.AuthMetadataExtractorConfiguration.user_info_extraction_jmespath_expression:type_name -> buildbarn.configuration.jmespath.Expression
-	25, // 49: buildbarn.configuration.bb_portal.FrontendService.FrontendSource.embedded:type_name -> google.protobuf.Empty
-	50, // [50:50] is the sub-list for method output_type
-	50, // [50:50] is the sub-list for method input_type
-	50, // [50:50] is the sub-list for extension type_name
-	50, // [50:50] is the sub-list for extension extendee
-	0,  // [0:50] is the sub-list for field type_name
+	25, // 46: buildbarn.configuration.bb_portal.BuildEventStreamService.SaveDataLevel.basic_target_and_action:type_name -> google.protobuf.Empty
+	17, // 47: buildbarn.configuration.bb_portal.BuildEventStreamService.AuthMetadataExtractorConfiguration.external_id_extraction_jmespath_expression:type_name -> buildbarn.configuration.jmespath.Expression
+	17, // 48: buildbarn.configuration.bb_portal.BuildEventStreamService.AuthMetadataExtractorConfiguration.display_name_extraction_jmespath_expression:type_name -> buildbarn.configuration.jmespath.Expression
+	17, // 49: buildbarn.configuration.bb_portal.BuildEventStreamService.AuthMetadataExtractorConfiguration.user_info_extraction_jmespath_expression:type_name -> buildbarn.configuration.jmespath.Expression
+	25, // 50: buildbarn.configuration.bb_portal.FrontendService.FrontendSource.embedded:type_name -> google.protobuf.Empty
+	51, // [51:51] is the sub-list for method output_type
+	51, // [51:51] is the sub-list for method input_type
+	51, // [51:51] is the sub-list for extension type_name
+	51, // [51:51] is the sub-list for extension extendee
+	0,  // [0:51] is the sub-list for field type_name
 }
 
 func init() {
@@ -1370,6 +1388,7 @@ func file_github_com_buildbarn_bb_portal_pkg_proto_configuration_bb_portal_bb_po
 	file_github_com_buildbarn_bb_portal_pkg_proto_configuration_bb_portal_bb_portal_proto_msgTypes[12].OneofWrappers = []any{
 		(*BuildEventStreamService_SaveDataLevel_Basic)(nil),
 		(*BuildEventStreamService_SaveDataLevel_BasicAndTarget)(nil),
+		(*BuildEventStreamService_SaveDataLevel_BasicTargetAndAction)(nil),
 	}
 	file_github_com_buildbarn_bb_portal_pkg_proto_configuration_bb_portal_bb_portal_proto_msgTypes[14].OneofWrappers = []any{
 		(*FrontendService_FrontendSource_Embedded)(nil),

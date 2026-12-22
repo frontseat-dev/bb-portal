@@ -26,7 +26,7 @@ const getMenuItems = (
 ): PortalMenuItem[] => {
   const { invocationID } = invocation;
 
-  const hideActionsTab = !invocation.actions?.length;
+  const hideActionsTab = !invocation.actions.totalCount;
   const hideMetricsTab = !invocation.metrics;
   const hideSourceControlTab = !invocation.sourceControl?.length;
 

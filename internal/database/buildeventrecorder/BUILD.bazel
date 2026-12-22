@@ -79,6 +79,7 @@ go_test(
     deps = [
         ":buildeventrecorder",
         "//ent/gen/ent",
+        "//ent/gen/ent/action",
         "//ent/gen/ent/runtime",
         "//internal/database",
         "//internal/database/dbauthservice",

@@ -135,6 +135,23 @@ input ActionCacheStatisticsWhereInput {
   hasMissDetails: Boolean
   hasMissDetailsWith: [MissDetailWhereInput!]
 }
+"""
+A connection to a list of items.
+"""
+type ActionConnection {
+  """
+  A list of edges.
+  """
+  edges: [ActionEdge]
+  """
+  Information to aid in pagination.
+  """
+  pageInfo: PageInfo!
+  """
+  Identifies the total count of items in the connection.
+  """
+  totalCount: Int!
+}
 type ActionData implements Node {
   id: ID!
   mnemonic: String
@@ -266,6 +283,38 @@ input ActionDataWhereInput {
   """
   hasActionSummary: Boolean
   hasActionSummaryWith: [ActionSummaryWhereInput!]
+}
+"""
+An edge in a connection.
+"""
+type ActionEdge {
+  """
+  The item at the end of the edge.
+  """
+  node: Action
+  """
+  A cursor for use in pagination.
+  """
+  cursor: Cursor!
+}
+"""
+Ordering options for Action connections
+"""
+input ActionOrder {
+  """
+  The ordering direction.
+  """
+  direction: OrderDirection! = ASC
+  """
+  The field by which to order Actions.
+  """
+  field: ActionOrderField!
+}
+"""
+Properties by which Action connections can be ordered.
+"""
+enum ActionOrderField {
+  START_TIME
 }
 type ActionSummary implements Node {
   id: ID!
@@ -826,7 +875,32 @@ type BazelInvocation implements Node {
   ): InvocationTagConnection!
   connectionMetadata: ConnectionMetadata
   configurations: [Configuration!]
-  actions: [Action!]
+  actions(
+    """
+    Returns the elements in the list that come after the specified cursor.
+    """
+    after: Cursor
+    """
+    Returns the first _n_ elements from the list.
+    """
+    first: Int
+    """
+    Returns the elements in the list that come before the specified cursor.
+    """
+    before: Cursor
+    """
+    Returns the last _n_ elements from the list.
+    """
+    last: Int
+    """
+    Ordering options for Actions returned from the connection.
+    """
+    orderBy: ActionOrder
+    """
+    Filtering options for Actions returned from the connection.
+    """
+    where: ActionWhereInput
+  ): ActionConnection!
   metrics: Metrics
   profile: File
   invocationTargets(

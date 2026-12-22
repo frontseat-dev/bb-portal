@@ -1,10 +1,8 @@
 {
   "getBazelInvocation": {
-    "actions": [
-      {
-        "id": "QWN0aW9uOjI="
-      }
-    ],
+    "actions": {
+      "totalCount": 1
+    },
     "authenticatedUser": null,
     "build": null,
     "connectionMetadata": null,
