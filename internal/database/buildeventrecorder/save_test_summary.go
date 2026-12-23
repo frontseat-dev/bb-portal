@@ -26,7 +26,8 @@ func (r *buildEventRecorder) saveTestSummaryBatch(ctx context.Context, batch []B
 	switch r.saveDataLevel.GetLevel().(type) {
 	case *bb_portal.BuildEventStreamService_SaveDataLevel_Basic:
 		return nil
-	case *bb_portal.BuildEventStreamService_SaveDataLevel_BasicAndTarget:
+	case *bb_portal.BuildEventStreamService_SaveDataLevel_BasicAndTarget,
+		*bb_portal.BuildEventStreamService_SaveDataLevel_BasicTargetAndAction:
 		// Continue processing.
 	default:
 		return status.Error(codes.Internal, "Attempted to save target completed events when `saveDataLevel` is not recognized. This is probably a bug.")

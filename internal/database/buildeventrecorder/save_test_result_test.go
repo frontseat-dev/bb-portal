@@ -241,3 +241,80 @@ func TestSaveTestResultWithoutExecutionInfo(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, 1, count)
 }
+
+// TestSaveTestsWhenEveryActionIsSaved verifies that tests are saved at the
+// level that also saves every action, as they are at the level below it.
+func TestSaveTestsWhenEveryActionIsSaved(t *testing.T) {
+	ctx := dbauthservice.NewContextWithDbAuthServiceBypass(context.Background())
+	db := testutils.SetupTestDB(t, dbProvider)
+
+	recorder, err := buildeventrecorder.NewBuildEventRecorder(
+		ctx,
+		db,
+		auth.NewStaticAuthorizer(func(digest.InstanceName) bool { return true }),
+		&bb_portal.BuildEventStreamService_SaveDataLevel{
+			Level: &bb_portal.BuildEventStreamService_SaveDataLevel_BasicTargetAndAction{
+				BasicTargetAndAction: &emptypb.Empty{},
+			},
+		},
+		noop.NewTracerProvider(),
+		"",
+		uuid.New().String(),
+		&buildeventrecorder.DataExtractors{},
+		"",
+		10*time.Second,
+	)
+	require.NoError(t, err)
+
+	const label = "//pkg:a_test"
+	configuration := &bes.BuildEventId_ConfigurationId{Id: "cfg"}
+
+	var seq uint32
+	event := func(be *bes.BuildEvent) buildeventrecorder.BuildEventWithInfo {
+		seq++
+		return buildeventrecorder.BuildEventWithInfo{Event: be, SequenceNumber: seq}
+	}
+
+	require.NoError(t, recorder.SaveBatch(ctx, []buildeventrecorder.BuildEventWithInfo{
+		event(&bes.BuildEvent{
+			Id:      &bes.BuildEventId{Id: &bes.BuildEventId_Configuration{Configuration: configuration}},
+			Payload: &bes.BuildEvent_Configuration{Configuration: &bes.Configuration{Mnemonic: "k8-fastbuild"}},
+		}),
+		event(&bes.BuildEvent{
+			Id: &bes.BuildEventId{Id: &bes.BuildEventId_TargetConfigured{
+				TargetConfigured: &bes.BuildEventId_TargetConfiguredId{Label: label},
+			}},
+			Payload: &bes.BuildEvent_Configured{Configured: &bes.TargetConfigured{TargetKind: "go_test rule"}},
+		}),
+		event(&bes.BuildEvent{
+			Id: &bes.BuildEventId{Id: &bes.BuildEventId_TargetCompleted{
+				TargetCompleted: &bes.BuildEventId_TargetCompletedId{Label: label, Configuration: configuration},
+			}},
+			Children: []*bes.BuildEventId{{Id: &bes.BuildEventId_TestSummary{
+				TestSummary: &bes.BuildEventId_TestSummaryId{Label: label, Configuration: configuration},
+			}}},
+			Payload: &bes.BuildEvent_Completed{Completed: &bes.TargetComplete{Success: true}},
+		}),
+	}))
+	require.NoError(t, recorder.SaveBatch(ctx, []buildeventrecorder.BuildEventWithInfo{
+		event(&bes.BuildEvent{
+			Id: &bes.BuildEventId{Id: &bes.BuildEventId_TestResult{
+				TestResult: &bes.BuildEventId_TestResultId{Label: label, Configuration: configuration, Run: 1, Shard: 1, Attempt: 1},
+			}},
+			Payload: &bes.BuildEvent_TestResult{TestResult: &bes.TestResult{Status: bes.TestStatus_PASSED}},
+		}),
+		event(&bes.BuildEvent{
+			Id: &bes.BuildEventId{Id: &bes.BuildEventId_TestSummary{
+				TestSummary: &bes.BuildEventId_TestSummaryId{Label: label, Configuration: configuration},
+			}},
+			Payload: &bes.BuildEvent_TestSummary{TestSummary: &bes.TestSummary{OverallStatus: bes.TestStatus_PASSED}},
+		}),
+	}))
+
+	results, err := db.Ent().TestResult.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, results)
+	summaries, err := db.Ent().TestSummary.Query().Count(ctx)
+	require.NoError(t, err)
+	require.Equal(t, 1, summaries)
+}

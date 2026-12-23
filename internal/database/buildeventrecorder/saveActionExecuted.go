@@ -151,7 +151,9 @@ func (r *buildEventRecorder) saveActionBatch(ctx context.Context, batch []BuildE
 			if err != nil {
 				return err
 			}
-			creates = append(creates, create)
+			if create != nil {
+				creates = append(creates, create)
+			}
 		}
 		for start := 0; start < len(creates); start += actionInsertChunkSize {
 			end := min(start+actionInsertChunkSize, len(creates))
@@ -179,9 +181,12 @@ func (r *buildEventRecorder) createAction(ctx context.Context, tx database.Handl
 		SetCommandLine(actionExecuted.CommandLine)
 
 	if configID := actionCompletedID.Configuration.GetId(); configID != "" {
+		// Bazel names configurations it never announces, e.g. "system".
+		// An action needs a configuration to be saved, so such an action
+		// is left out instead of failing the whole batch.
 		configDbID, ok := configDbIDs[configID]
 		if !ok {
-			return nil, status.Errorf(codes.NotFound, "failed to find Configuration with ID %#v for ActionExecuted", configID)
+			return nil, nil
 		}
 		create.SetConfigurationID(configDbID)
 	}

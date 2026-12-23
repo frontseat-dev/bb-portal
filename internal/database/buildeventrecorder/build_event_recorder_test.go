@@ -286,6 +286,21 @@ func TestSaveActionExecutedAtEachSaveDataLevel(t *testing.T) {
 				// An action without a label is not saved at any level.
 				event(action("", "BazelWorkspaceStatusAction", true, 2*time.Second)),
 				event(action("//pkg:bin", "GoLink", true, 3*time.Second)),
+				// An action of a configuration that was never announced is
+				// left out, and does not fail the batch.
+				event(&bes.BuildEvent{
+					Id: &bes.BuildEventId{Id: &bes.BuildEventId_ActionCompleted{
+						ActionCompleted: &bes.BuildEventId_ActionCompletedId{
+							Label:         "//pkg:unannounced",
+							Configuration: &bes.BuildEventId_ConfigurationId{Id: "system"},
+						},
+					}},
+					Payload: &bes.BuildEvent_Action{Action: &bes.ActionExecuted{
+						Type:      "Genrule",
+						StartTime: timestamppb.New(startTime.Add(4 * time.Second)),
+						EndTime:   timestamppb.New(startTime.Add(5 * time.Second)),
+					}},
+				}),
 			}))
 
 			actions, err := db.Ent().Action.Query().Order(ent.Asc(entaction.FieldStartTime)).All(ctx)
